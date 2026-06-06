@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Профориентационный тест | Методика Климова</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f1f5f9;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Inter', sans-serif;
+            padding: 2rem 1rem;
+            color: #0f172a;
+        }
+
+        /* главная карточка */
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            padding: 1.8rem 2rem 2rem 2rem;
+        }
+
+        /* заголовок и прогресс */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b, #2c3e66);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #475569;
+            font-size: 0.95rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .progress-area {
+            margin: 1rem 0 1.2rem 0;
+            background: #eef2ff;
+            border-radius: 60px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 60px;
+            transition: width 0.25s ease;
+        }
+
+        .question-counter {
+            text-align: right;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 1.2rem;
+        }
+
+        /* вопросы и ответы */
+        .question-text {
+            font-size: 1.55rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 2rem;
+            color: #0f172a;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .option {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 1rem 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: #1e293b;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .option:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateX(4px);
+        }
+
+        .option.selected {
+            background: #eef2ff;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 10px rgba(59,130,246,0.15);
+            color: #1e40af;
+        }
+
+        /* навигация */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        button {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.75rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e293b;
+        }
+
+        button.primary {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        button.primary:hover {
+            background: #2563eb;
+            transform: scale(0.98);
+        }
+
+        button:hover:not(.primary) {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .restart-btn {
+            margin-top: 1.8rem;
+            width: 100%;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* результаты */
+        .result-card {
+            animation: fadeIn 0.4s ease;
+        }
+
+        .type-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0.5rem 0 1rem;
+            color: #0f172a;
+        }
+
+        .badge {
+            background: #e0e7ff;
+            border-radius: 50px;
+            padding: 0.25rem 1rem;
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .chart-bars {
+            margin: 1.8rem 0;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .bar-label {
+            width: 170px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .bar-bg {
+            flex: 1;
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 28px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            background: #3b82f6;
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            line-height: 28px;
+        }
+
+        .profession-list {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-radius: 28px;
+            margin: 1.5rem 0;
+        }
+
+        .profession-list ul {
+            margin-left: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 2rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+
+        footer a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 1.4rem;
+            }
+            .question-text {
+                font-size: 1.3rem;
+            }
+            .bar-label {
+                width: 130px;
+                font-size: 0.8rem;
+            }
+            .option {
+                padding: 0.8rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="test-container">
+    <div class="card" id="appRoot">
+        <!-- динамическая оболочка -->
+        <div id="dynamicContent"></div>
+        <footer>
+            © 2025 Профориентационный тест (Климов) | 
+            <a href="#" target="_blank">GitHub автора</a> — осознанный выбор профессии
+        </footer>
+    </div>
+</div>
+
+<script>
+    // ---------- СПРАВОЧНИК ТИПОВ (6 типов по Климову) ----------
+    const TYPES = {
+        "Человек-Человек": {
+            name: "Человек-Человек",
+            description: "Вы ориентированы на общение, помощь, обучение и взаимодействие с людьми. Вам легко устанавливать контакты, вы эмпатичны и умеете находить подход к разным личностям. Такая направленность идеальна для профессий в сфере образования, медицины, сервиса и управления персоналом.",
+            professions: ["Врач / Педиатр", "Психолог", "Учитель / Преподаватель", "HR-менеджер", "Социальный работник"],
+            advice: "Развивайте эмоциональный интеллект, навыки активного слушания, изучайте конфликтологию. Поступайте в педагогические, медицинские вузы или на психологические факультеты."
+        },
+        "Человек-Техника": {
+            name: "Человек-Техника",
+            description: "Вас привлекают механизмы, техника, инженерия и IT. Вы любите разбираться в устройстве приборов, ремонтировать, конструировать, программировать. Ваше призвание — работа с конкретными техническими объектами и системами.",
+            professions: ["Инженер-конструктор", "Программист (разработчик)", "Автомеханик", "Электрик", "Робототехник"],
+            advice: "Осваивайте математику, физику, информатику. Поступайте на инженерные специальности, IT-направления, техникумы по радиоэлектронике."
+        },
+        "Человек-Знак": {
+            name: "Человек-Знак",
+            description: "Вы склонны к работе со знаковыми системами: цифры, коды, языки, формулы, документы. Вы внимательны, усидчивы, любите порядок и анализ. Из вас выйдет отличный бухгалтер, аналитик или лингвист.",
+            professions: ["Бухгалтер", "Финансовый аналитик", "Переводчик", "Web-аналитик", "Нотариус"],
+            advice: "Развивайте логику, изучайте языки программирования или иностранные языки, углубляйте математику. Экономические факультеты, лингвистика, Data Science."
+        },
+        "Человек-Художественный образ": {
+            name: "Человек-Художественный образ",
+            description: "У вас развито образное мышление, чувство прекрасного, творческий потенциал. Вы способны создавать уникальные произведения искусства, дизайн, музыку или литературу. Ваша сила — в самовыражении и эстетике.",
+            professions: ["Графический дизайнер", "Архитектор", "Актёр театра и кино", "Музыкант", "Писатель / Сценарист"],
+            advice: "Посещайте художественные школы, курсы дизайна, литературные мастерские. Поступайте в творческие вузы: академии искусств, ВГИК, Британка (дизайн)."
+        },
+        "Человек-Природа": {
+            name: "Человек-Природа",
+            description: "Вы любите живую природу, животных, растения, экологию. Вам интересно ухаживать за живыми организмами, исследовать биологические процессы, защищать окружающую среду.",
+            professions: ["Ветеринар", "Эколог", "Агроном", "Биолог-исследователь", "Лесничий"],
+            advice: "Изучайте биологию, химию, географию. Поступайте в сельскохозяйственные академии, биофаки, ветеринарные колледжи."
+        },
+        "Человек-Предпринимательство": {
+            name: "Человек-Предпринимательство",
+            description: "У вас лидерские задатки, вы умеете рисковать, организовывать процессы, продавать и управлять. Вас вдохновляет бизнес, маркетинг, стартапы. Вы ищете возможности для самореализации и материального успеха.",
+            professions: ["Менеджер по продажам", "Маркетолог", "Предприниматель (CEO)", "Бизнес-аналитик", "Product manager"],
+            advice: "Развивайте ораторские навыки, изучайте менеджмент и маркетинг. Получайте бизнес-образование (BA, MBA), участвуйте в стартап-инкубаторах."
+        }
+    };
+
+    // ---------- 20 ВОПРОСОВ (каждый вариант привязан к одному из шести типов) ----------
+    const QUESTIONS = [
+        { text: "В школьные годы какой предмет вызывал у тебя наибольший интерес и легкость?", options: ["Литература / История (общение, люди)", "Физика / Информатика (техника)", "Алгебра / Экономика (знаки)", "Рисование / МХК (худ. образ)"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Как ты предпочитаешь проводить свободное время?", options: ["В компании друзей, беседуя", "Собирать/ремонтировать гаджеты", "Читать или разгадывать кроссворды", "Заниматься творчеством (музыка/рисование)"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Какая работа приносит тебе наибольшее удовлетворение?", options: ["Помощь и консультирование людей", "Создание или настройка техники", "Анализ данных и отчетность", "Создание красивых и уникальных вещей"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Какую роль ты чаще выбираешь в командной работе?", options: ["Организатор и координатор (Предпринимат.)", "Исполнитель точных расчетов (Знак)", "Генератор идей и креатив (Худ.образ)", "Технический эксперт (Техника)"], types: ["Человек-Предпринимательство", "Человек-Знак", "Человек-Художественный образ", "Человек-Техника"] },
+        { text: "Что для тебя важнее в профессиональной среде?", options: ["Природа и экология (Природа)", "Общение и взаимопомощь (Человек)", "Достижения и прибыль (Предприн.)", "Творческая свобода (Худ. образ)"], types: ["Человек-Природа", "Человек-Человек", "Человек-Предпринимательство", "Человек-Художественный образ"] },
+        { text: "Твоя сильная сторона личности — это:", options: ["Эмпатия и тактичность", "Логика и точность", "Воображение и вдохновение", "Деловая хватка и напор"], types: ["Человек-Человек", "Человек-Знак", "Человек-Художественный образ", "Человек-Предпринимательство"] },
+        { text: "В работе с информацией тебе ближе:", options: ["Обработка текстов, диалоги", "Изучение схем и чертежей", "Цифры, таблицы, коды", "Визуальные образы, графика"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Что тебя больше привлекает в природе?", options: ["Ухаживать за растениями (Природа)", "Наблюдать за животными (Природа)", "Изучать экосистемы (Природа)", "Проводить биологические опыты (Природа)"], types: ["Человек-Природа", "Человек-Природа", "Человек-Природа", "Человек-Природа"] }, // чистый природный блок
+        { text: "Какой стиль руководства тебе ближе?", options: ["Демократичный, наставничество", "Технократичный, четкие инструкции", "Системный, контроль цифр", "Креативный, вдохновение"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Выбери сферу для старта бизнеса:", options: ["Социальное предпринимательство (Человек)", "ИТ-разработки (Техника)", "Аутсорсинг бухгалтерии (Знак)", "Дизайн-студия (Худ. образ)"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Чем бы ты хотел заниматься на природе?", options: ["Выращивать овощи/фрукты", "Лечить животных", "Исследовать лесные экосистемы", "Вести экопросвещение"], types: ["Человек-Природа", "Человек-Природа", "Человек-Природа", "Человек-Природа"] },
+        { text: "В решении проблем ты больше полагаешься на:", options: ["Интуицию и людей", "Технический подход", "Точные данные и факты", "Креативные нестандартные ходы"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Какой карьерный трек вдохновляет?", options: ["Управление проектами (Предприн.)", "Стартап в сельском хозяйстве (Природа)", "Врач или учитель (Человек)", "Программист (Техника)"], types: ["Человек-Предпринимательство", "Человек-Природа", "Человек-Человек", "Человек-Техника"] },
+        { text: "Какую активность выберешь?", options: ["Дебаты и клубы общения", "Робототехника", "Шахматы или бухгалтерский кружок", "Театральная студия"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Что для тебя успех?", options: ["Хорошие отношения с людьми", "Создание надежного устройства", "Финансовая точность и аналитика", "Признание творчества"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Какой школьный проект тебе был бы интереснее?", options: ["Исследование успеваемости класса (Человек)", "Постройка модели моста (Техника)", "Анализ статистики (Знак)", "Создание видеоролика/газеты (Худ.обр)"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Представь стартап: какая идея ближе?", options: ["Образовательная платформа (Человек)", "Умная техника для дома (Техника)", "Финтех-приложение (Знак)", "Маркетплейс дизайнеров (Худ.обр)"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "В сложной ситуации ты чаще:", options: ["Ищешь поддержку в коллективе", "Ремонтируешь/налаживаешь процессы", "Анализируешь цифры и планы", "Придумываешь необычное решение"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] },
+        { text: "Какой профильный класс выбрал бы в 10-м?", options: ["Социально-экономический (Предприн.)", "Естественно-научный (Природа)", "Гуманитарный (Человек-Человек)", "Инженерный (Техника)"], types: ["Человек-Предпринимательство", "Человек-Природа", "Человек-Человек", "Человек-Техника"] },
+        { text: "Твоя главная ценность в работе:", options: ["Помощь развитию общества (Человек)", "Инновации в технике", "Порядок и точность данных", "Красота и гармония результата"], types: ["Человек-Человек", "Человек-Техника", "Человек-Знак", "Человек-Художественный образ"] }
+    ];
+    // проверка: все вопросы ровно 20
+    if(QUESTIONS.length !== 20) console.warn("Вопросов должно быть 20, сейчас", QUESTIONS.length);
+
+    // ------------- STATE ------------
+    let answers = new Array(20).fill(null);        // index вопроса -> выбранный тип (строка)
+    let currentIndex = 0;                         // 0-indexed
+    let testFinished = false;
+
+    // DOM элементы
+    const dynamicDiv = document.getElementById("dynamicContent");
+
+    // сохранение в localStorage
+    function saveToLocal() {
+        const saveData = {
+            answers: answers,
+            finished: testFinished,
+            current: currentIndex
+        };
+        localStorage.setItem("profTestData", JSON.stringify(saveData));
+    }
+
+    function loadFromLocal() {
+        const raw = localStorage.getItem("profTestData");
+        if(!raw) return false;
+        try {
+            const data = JSON.parse(raw);
+            if(data.answers && data.answers.length === 20) {
+                answers = data.answers;
+                testFinished = data.finished || false;
+                currentIndex = (typeof data.current === 'number' && data.current >=0 && data.current <20) ? data.current : 0;
+                if(testFinished) currentIndex = 20;
+                return true;
+            }
+        } catch(e) {}
+        return false;
+    }
+
+    function resetTest() {
+        answers = new Array(20).fill(null);
+        testFinished = false;
+        currentIndex = 0;
+        localStorage.removeItem("profTestData");
+        render();
+    }
+
+    // подсчет результатов: мапа тип -> количество
+    function computeResults() {
+        const counts = {};
+        for(let t in TYPES) counts[t] = 0;
+        for(let i=0; i<20; i++) {
+            let ans = answers[i];
+            if(ans && counts[ans] !== undefined) counts[ans]++;
+        }
+        // максимальный тип
+        let maxType = null;
+        let maxVal = -1;
+        for(let t in counts) {
+            if(counts[t] > maxVal) {
+                maxVal = counts[t];
+                maxType = t;
+            }
+        }
+        // проценты
+        const totalAnswered = answers.filter(a => a !== null).length;
+        const percentages = {};
+        for(let t in TYPES) {
+            let cnt = counts[t] || 0;
+            percentages[t] = totalAnswered === 0 ? 0 : Math.round((cnt / totalAnswered) * 100);
+        }
+        return { maxType, percentages, counts, totalAnswered };
+    }
+
+    // выбор ответа
+    function selectAnswer(optionType) {
+        if(testFinished) return;
+        answers[currentIndex] = optionType;
+        saveToLocal();
+        // если не последний вопрос — перейти дальше
+        if(currentIndex + 1 < 20) {
+            currentIndex++;
+            render();
+        } else {
+            // последний вопрос отвечен, показываем результат
+            testFinished = true;
+            saveToLocal();
+            render();
+        }
+    }
+
+    function goBack() {
+        if(testFinished) return;
+        if(currentIndex > 0) {
+            currentIndex--;
+            render();
+        }
+    }
+
+    // отрисовка интерфейса
+    function render() {
+        if(testFinished) {
+            renderResults();
+        } else {
+            renderQuestion();
+        }
+        updateProgressIndicator();
+    }
+
+    function updateProgressIndicator() {
+        // вызывается из render, обновляем прогресс-бар вручную
+        const progressFill = document.querySelector(".progress-fill");
+        const counterSpan = document.querySelector(".counter-text");
+        if(progressFill && counterSpan) {
+            const answeredCount = answers.filter(a => a !== null).length;
+            const percent = (answeredCount / 20) * 100;
+            progressFill.style.width = `${percent}%`;
+            counterSpan.innerText = `${answeredCount} из 20 вопросов`;
+        }
+    }
+
+    function renderQuestion() {
+        const q = QUESTIONS[currentIndex];
+        const selectedType = answers[currentIndex];
+        const answeredCount = answers.filter(a => a !== null).length;
+
+        const html = `
+            <div class="header">
+                <h1>🎯 Профориентация</h1>
+                <div class="sub">Методика Е.А. Климова · 6 типов профессий</div>
+                <div class="progress-area"><div class="progress-fill" style="width: ${(answeredCount/20)*100}%"></div></div>
+                <div class="question-counter"><span class="counter-text">${answeredCount} из 20 вопросов</span> · Вопрос ${currentIndex+1}/20</div>
+            </div>
+            <div class="question-text">${escapeHtml(q.text)}</div>
+            <div class="options-list">
+                ${q.options.map((opt, idx) => {
+                    const optType = q.types[idx];
+                    const isSelected = (selectedType === optType);
+                    return `<div class="option ${isSelected ? 'selected' : ''}" data-type="${optType}">${escapeHtml(opt)}</div>`;
+                }).join('')}
+            </div>
+            <div class="nav-buttons">
+                <button id="backBtn" ${currentIndex === 0 ? 'disabled style="opacity:0.5"' : ''}>← Назад</button>
+                <button id="resetBtn" class="restart-btn" style="background:#f1f5f9;">⟳ Пройти заново</button>
+            </div>
+            <div class="sub" style="margin-top: 1rem; font-size:0.8rem; text-align:center;">Выберите один вариант — он определит ваш профиль</div>
+        `;
+        dynamicDiv.innerHTML = html;
+        // вешаем обработчики
+        document.querySelectorAll('.option').forEach(el => {
+            const typeVal = el.getAttribute('data-type');
+            el.addEventListener('click', () => selectAnswer(typeVal));
+        });
+        document.getElementById('backBtn')?.addEventListener('click', goBack);
+        document.getElementById('resetBtn')?.addEventListener('click', () => resetTest());
+    }
+
+    function renderResults() {
+        const { maxType, percentages, totalAnswered } = computeResults();
+        if(!maxType) {
+            dynamicDiv.innerHTML = `<div>Недостаточно ответов, пройдите тест заново.</div><button id="forceReset">Пройти заново</button>`;
+            document.getElementById('forceReset')?.addEventListener('click', () => resetTest());
+            return;
+        }
+        const typeData = TYPES[maxType];
+        // построим горизонтальные бары
+        let barsHtml = '';
+        const sortedTypes = Object.keys(TYPES);
+        for(let t of sortedTypes) {
+            const percent = percentages[t] || 0;
+            barsHtml += `
+                <div class="bar-item">
+                    <div class="bar-label">${t}</div>
+                    <div class="bar-bg"><div class="bar-fill" style="width: ${percent}%;">${percent}%</div></div>
+                </div>
+            `;
+        }
+
+        const resultHtml = `
+            <div class="result-card">
+                <div class="header">
+                    <h1>📊 Ваш результат</h1>
+                    <div class="progress-area"><div class="progress-fill" style="width:100%"></div></div>
+                    <div class="question-counter">Тест завершён · ${totalAnswered}/20 ответов</div>
+                </div>
+                <div style="text-align:center;"><span class="badge">Ведущий тип</span></div>
+                <div class="type-title">${typeData.name}</div>
+                <p style="margin:1rem 0; line-height:1.5">${typeData.description}</p>
+                <div class="chart-bars"><h3>⚖️ Распределение интересов</h3>${barsHtml}</div>
+                <div class="profession-list"><strong>✨ 5 подходящих профессий:</strong><ul>${typeData.professions.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>
+                <div><strong>📌 Совет по развитию:</strong><br>${typeData.advice}</div>
+                <button id="restartFromResult" class="restart-btn" style="margin-top:2rem;">🔄 Пройти тест заново</button>
+            </div>
+        `;
+        dynamicDiv.innerHTML = resultHtml;
+        document.getElementById('restartFromResult')?.addEventListener('click', resetTest);
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Инициализация: загружаем из localStorage
+    (function init() {
+        const loaded = loadFromLocal();
+        // если ничего нет или тест завершен, но мы все равно рендерим корректно
+        if(!loaded) {
+            answers = new Array(20).fill(null);
+            testFinished = false;
+            currentIndex = 0;
+        } else {
+            // если вдруг finished true, покажем результаты
+            if(testFinished) {
+                renderResults();
+                return;
+            }
+        }
+        render();
+    })();
+</script>
+</body>
+</html>
